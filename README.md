@@ -10,7 +10,7 @@
 
 An early archived series with the original Moody v4 checkpoint recorded about **49.43 s per image**. Direct W4A4 ConvRot conversion (from our companion [SM75 Quant Lab](https://github.com/Lotargo/sm75-quant-lab)) plus this extension brought warm **896 × 1152** generation (8 steps) down to **13.889 s** on an RTX 2070 Super (8 GiB VRAM). With W4A4 weights held fixed, our CUDA kernels cut execution time by a further **15.55%**, and **15/15 matched renders** retained exact native RGB (including warm-ups).
 
-[Install from source](#install-from-source) · [Compatibility](#compatibility) · [Example workflows](#example-workflows) · [Comparison with Turing Utils](#comparison-with-turing-utils) · [Cloud validation](#cloud-validation) · [Raw evidence](benchmarks/comparison.md)
+[Install from source](#install-from-source) · [Compatibility](#compatibility) · [Example workflows](#example-workflows) · [Comparison with Turing Utils](#comparison-with-turing-utils) · [Cloud validation](#cloud-validation) · [Raw evidence](benchmarks/comparison.md) · [SM75 Quant Studio](https://github.com/Lotargo/sm75-quant-studio) · [SM75 LLM Lab](https://github.com/Lotargo/sm75-llm-lab)
 
 ## Install from source
 
@@ -236,5 +236,11 @@ The earlier Turbo v4 series used our W4A4 checkpoint with prior normalization an
 The first Turbo row uses medians of three warm pairs; the others use one matched pair each. All images and compared intermediate DiT tensors matched. [Turbo report](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-exact-attention-sm75-20261221.md) · [Moody and Edit report](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-moody-sm75-20261221.md).
 
 </details>
+
+## Companion repositories
+
+- [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) - Windows GUI/CLI converter for `GGUF`, `ConvRot INT8`/`W4A4`, direct `Qwen3-VL` (`BF16`/`FP32` -> `INT8`), and streaming `LoRA` baking.
+- [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) - public benchmarks, conversion tools, and cloud validation. For speed-first approximate acceleration kept separate from this bit-exact reference (`ck_i8_s2 + skip46 + fused_rotate`, baked 4-step `W4A4`, 6-VAE comparison), see the [fast SM75 report](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.md).
+- [sm75-llm-lab](https://github.com/Lotargo/sm75-llm-lab) - archive of `Qwen3`/`Qwen4` LLM experiments and the `krea2-fast-sm75` scripts.
 
 [Apache-2.0](LICENSE) · [Attribution](NOTICE.md)
