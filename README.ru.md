@@ -243,4 +243,6 @@ Krea2-SM75 сократил время на 15,55% относительно на
 - [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md) - публичные бенчмарки, утилиты конвертации и облачная проверка. Отдельный приближённый стек для максимальной скорости (не смешивается с этим побайтно точным эталоном: `ck_i8_s2 + skip46 + fused_rotate`, запечённая 4-step `W4A4`, сравнение 6 VAE) описан в [отчёте быстрого стека SM75](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.ru.md).
 - [sm75-llm-lab](https://github.com/Lotargo/sm75-llm-lab) - архив экспериментов по `Qwen3`/`Qwen4` и скрипты `krea2-fast-sm75`.
 
+Примечание: `ComfyUI-Krea2-SM75` фиксирует `comfy-kitchen==0.2.42` для своего runtime-окружения ComfyUI, отдельно от окружения конвертера `sm75-quant-studio` (`0.2.31`).
+
 [Apache-2.0](LICENSE) · [Авторы и зависимости](NOTICE.md)

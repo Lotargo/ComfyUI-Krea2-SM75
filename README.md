@@ -243,4 +243,6 @@ The first Turbo row uses medians of three warm pairs; the others use one matched
 - [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab) - public benchmarks, conversion tools, and cloud validation. For speed-first approximate acceleration kept separate from this bit-exact reference (`ck_i8_s2 + skip46 + fused_rotate`, baked 4-step `W4A4`, 6-VAE comparison), see the [fast SM75 report](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.md).
 - [sm75-llm-lab](https://github.com/Lotargo/sm75-llm-lab) - archive of `Qwen3`/`Qwen4` LLM experiments and the `krea2-fast-sm75` scripts.
 
+Note: `ComfyUI-Krea2-SM75` pins `comfy-kitchen==0.2.42` for its ComfyUI runtime, separate from `sm75-quant-studio`'s converter environment (`0.2.31`).
+
 [Apache-2.0](LICENSE) · [Attribution](NOTICE.md)
