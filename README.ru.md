@@ -10,7 +10,7 @@
 
 В ранних архивных сериях на исходном Moody v4 медиана составляла **49,425 с на кадр**. Прямая конвертация в W4A4 ConvRot (инструменты из [SM75 Quant Lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md)) вместе с этим расширением довела прогретую генерацию **896 × 1152** (8 шагов) до **13,889 с** на RTX 2070 Super (8 ГиБ VRAM). На фиксированных весах W4A4 наши CUDA-ядра дополнительно сократили время на **15,55%**, и **все 15 из 15 пар** (включая прогревы) совпали по RGB со штатным исполнением.
 
-[Установка из исходников](#установка-из-исходников) · [Совместимость](#совместимость) · [Готовые workflow](#готовые-workflow) · [Сравнение с Turing Utils](#сравнение-с-turing-utils) · [Облачная проверка](#облачная-проверка) · [Полные данные](benchmarks/comparison.md) · [SM75 Quant Studio](https://github.com/Lotargo/sm75-quant-studio) · [SM75 LLM Lab](https://github.com/Lotargo/sm75-llm-lab)
+[Установка из исходников](#установка-из-исходников) · [Совместимость](#совместимость) · [Готовые workflow](#готовые-workflow) · [Сравнение с Turing Utils](#сравнение-с-turing-utils) · [Облачная проверка](#облачная-проверка) · [Полные данные](benchmarks/comparison.md) · [Krea2 Fast (SM75)](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) · [SM75 Quant Studio](https://github.com/Lotargo/sm75-quant-studio) · [SM75 LLM Lab](https://github.com/Lotargo/sm75-llm-lab)
 
 ## Установка из исходников
 
@@ -239,6 +239,7 @@ Krea2-SM75 сократил время на 15,55% относительно на
 
 ## Связанные репозитории
 
+- [ComfyUI-Krea2-Fast-SM75](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) - подключаемая нода ускорения (`Krea2 Fast (SM75)`) для максимальной скорости за счёт контролируемой аппроксимации (пошаговый INT8 attention `ck_i8_s2`, кэширование шагов `skip46`/`fbc` и fused W4A4 CUDA-ядра), вынесенная отдельно от этого RGB-идентичного ядра.
 - [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) - Windows GUI/CLI конвертер для `GGUF`, `ConvRot INT8`/`W4A4`, прямого `Qwen3-VL` (`BF16`/`FP32` -> `INT8`) и потокового запекания `LoRA`.
 - [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md) - публичные бенчмарки, утилиты конвертации и облачная проверка. Отдельный приближённый стек для максимальной скорости (не смешивается с этим побайтно точным эталоном: `ck_i8_s2 + skip46 + fused_rotate`, запечённая 4-step `W4A4`, сравнение 6 VAE) описан в [отчёте быстрого стека SM75](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.ru.md).
 - [sm75-llm-lab](https://github.com/Lotargo/sm75-llm-lab) - архив экспериментов по `Qwen3`/`Qwen4` и скрипты `krea2-fast-sm75`.
