@@ -10,7 +10,7 @@
 
 В ранних архивных сериях на исходном Moody v4 медиана составляла **49,425 с на кадр**. Прямая конвертация в W4A4 ConvRot (инструменты из [SM75 Quant Lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md)) вместе с этим расширением довела прогретую генерацию **896 × 1152** (8 шагов) до **13,889 с** на RTX 2070 Super (8 ГиБ VRAM). На фиксированных весах W4A4 наши CUDA-ядра дополнительно сократили время на **15,55%**, и **все 15 из 15 пар** (включая прогревы) совпали по RGB со штатным исполнением.
 
-[Установка из исходников](#установка-из-исходников) · [Совместимость](#совместимость) · [Готовые workflow](#готовые-workflow) · [Сравнение с Turing Utils](#сравнение-с-turing-utils) · [Облачная проверка](#облачная-проверка) · [Полные данные](benchmarks/comparison.md) · [Krea2 Fast (SM75)](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) · [SM75 Quant Studio](https://github.com/Lotargo/sm75-quant-studio) · [SM75 LLM Lab](https://github.com/Lotargo/sm75-llm-lab)
+[Установка из исходников](#установка-из-исходников) · [Совместимость](#совместимость) · [Готовые workflow](#готовые-workflow) · [Сравнение с Turing Utils](#сравнение-с-turing-utils) · [Облачная проверка](#облачная-проверка) · [Полные данные](benchmarks/comparison.md) · [Krea2 Fast (SM75)](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) · [INT8 CLIP Fast (SM75)](https://github.com/Lotargo/ComfyUI-INT8-CLIP-SM75/blob/main/README.ru.md) · [Релизы Strata Forge](https://github.com/Lotargo/sm75-llm-lab/releases)
 
 ## Установка из исходников
 
@@ -41,16 +41,18 @@ python build.py --cutlass cutlass
 ```text
 [Krea2-SM75] ready, guarded FP16 attention
 [Krea2-SM75] ready, guarded FP16 block operations
+[Krea2-SM75] ready, guarded 0-ULP INT8 ConvRot specialization
 ```
 
-Держите рядом `__init__.py`, `grouped.py`, `edge_ops.py`, `block_ops.py`, `block_patch.py` и три собранные библиотеки для вашей ОС. Все три библиотеки прошли сборку и загрузку на Linux; облачная серия T4 выполнялась на эквивалентной Linux-адаптации предыдущей ревизии. [Данные проверки сборки](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/cloud/linux-portability-verification.json).
+Держите рядом `__init__.py`, `grouped.py`, `edge_ops.py`, `block_ops.py`, `block_patch.py`, `int8_patch.py` и три собранные библиотеки для вашей ОС. Все три библиотеки прошли сборку и загрузку на Linux; облачная серия T4 выполнялась на эквивалентной Linux-адаптации предыдущей ревизии. [Данные проверки сборки](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/cloud/linux-portability-verification.json).
 
 ### Управление и журнал
 
 - Используйте обычный граф Krea 2 и штатную ноду **Load Diffusion Model**.
-- На первой встретившейся форме тензоров выполняется полная проверка совпадения с PyTorch с записью `verified L=...` (внимание) или `verified` с именем операции блока, поэтому первый кадр может занять больше времени.
+- На первой встретившейся форме тензоров выполняется полная проверка совпадения с PyTorch с записью `verified L=...` (внимание), `verified` с именем операции блока или `INT8 ... Turing GEMM verified` (0-ULP INT8 ConvRot), поэтому первый кадр может занять больше времени.
 - Каждые 224 ускоренных вызова или блока в лог выводятся счётчики.
 - **Только внимание (отключить ядра блоков):** задайте `KREA2_SM75_BLOCKS_DISABLE=1` перед запуском ComfyUI.
+- **Отключить точную INT8-специализацию:** задайте `KREA2_SM75_INT8_DISABLE=1` перед запуском ComfyUI.
 - **Полностью отключить (штатный ComfyUI):** создайте пустой файл `DISABLED` в папке расширения или задайте `KREA2_SM75_DISABLE=1`, затем перезапустите сервер.
 
 ### Статус ComfyUI Manager и Registry
@@ -75,9 +77,9 @@ python build.py --cutlass cutlass
 
 - **GPU:** NVIDIA Turing, compute capability **7.5**, внимание в FP16.
 - **ОС:** Windows x64 или Linux x86_64.
-- **PyTorch:** `2.13.0+cu130` (точная проверка в `__init__.py` и `block_patch.py`).
-- **comfy-kitchen:** `0.2.42` (точная проверка).
-- **ComfyUI:** `0.47.3`, ревизия `e99239b` (проверка SHA-256 файлов `comfy/ldm/krea2/model.py`, `comfy/ldm/flux/math.py` и `comfy/ldm/modules/attention.py`).
+- **PyTorch:** `2.13.0+cu130` (точная проверка в `__init__.py`, `block_patch.py` и `int8_patch.py`).
+- **comfy-kitchen:** `0.2.42` или `0.2.45` (точная проверка).
+- **ComfyUI:** `0.47.3` (`e99239b`) или `0.50.0` с `DynamicVRAM` (`comfy-aimdo 0.6.2`; проверка SHA-256 файлов `comfy/ldm/krea2/model.py`, `comfy/ldm/flux/math.py` и `comfy/ldm/modules/attention.py`).
 - **Формы:** Krea 2 с 48 головами запросов, 12 головами K/V, размерностью головы 128, размером пакета 1, длиной последовательности **2048–12288** и поддерживаемой маской референса.
 
 На первой подходящей форме, устройстве и типе маски внимание и операции блоков сверяются с PyTorch на точное совпадение. Неподдерживаемые вызовы и расхождения откатываются на штатный PyTorch.
@@ -101,11 +103,11 @@ python build.py --cutlass cutlass
 | `models/text_encoders/` | `qwen3vl_4b-INT8-ConvRot.safetensors` |
 | `models/vae/` | `qwen_image_vae.safetensors` |
 
-Исходный чекпойнт диффузии берётся у автора модели, а [исходный текстовый энкодер](https://huggingface.co/Comfy-Org/Krea-2/blob/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors) и [Qwen Image VAE](https://huggingface.co/Comfy-Org/Krea-2/tree/main/vae) - из дистрибутива Krea 2. Из клона [SM75 Quant Lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/docs/reproduce.ru.md) в окружении Python вашего ComfyUI выполните:
+Исходный чекпойнт диффузии берётся у автора модели, а [исходный текстовый энкодер](https://huggingface.co/Comfy-Org/Krea-2/blob/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors) и [Qwen Image VAE](https://huggingface.co/Comfy-Org/Krea-2/tree/main/vae) - из дистрибутива Krea 2. Сконвертируйте их локально через портативный **[Strata Forge](https://github.com/Lotargo/sm75-llm-lab/releases)** (скачайте `Strata-Forge-*-win64.zip` из Releases, клонировать `sm75-llm-lab` не нужно; можно через GUI `Strata Forge.exe` или через CLI `strata-forge.exe`):
 
 ```powershell
-python tools/quantize.py original-turbo-v4-f32.safetensors Krea2Turbo18plusv4-W4A4-ConvRot-from-F32.safetensors --architecture krea2 --format w4a4
-python tools/convert_encoder.py qwen3vl_4b_fp8_scaled.safetensors qwen3vl_4b-INT8-ConvRot.safetensors
+.\strata-forge.exe original-krea2.safetensors your_krea2-W4A4-ConvRot.safetensors --safetensors-format w4a4_convrot --device auto
+.\strata-forge.exe qwen3vl_4b_fp8_scaled.safetensors qwen3vl_4b-INT8-ConvRot.safetensors --safetensors-format int8_convrot --device auto
 ```
 
 Разместите полученные файлы в указанных папках (или выберите совместимые чекпойнт и энкодер в загрузчиках) со значением weight dtype по умолчанию. Веса в репозиторий не входят.
@@ -239,11 +241,11 @@ Krea2-SM75 сократил время на 15,55% относительно на
 
 ## Связанные репозитории
 
-- [ComfyUI-Krea2-Fast-SM75](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) - подключаемая нода ускорения (`Krea2 Fast (SM75)`) для максимальной скорости за счёт контролируемой аппроксимации (пошаговый INT8 attention `ck_i8_s2`, кэширование шагов `skip46`/`fbc` и fused W4A4 CUDA-ядра), вынесенная отдельно от этого RGB-идентичного ядра.
-- [sm75-quant-studio](https://github.com/Lotargo/sm75-quant-studio) - Windows GUI/CLI конвертер для `GGUF`, `ConvRot INT8`/`W4A4`, прямого `Qwen3-VL` (`BF16`/`FP32` -> `INT8`) и потокового запекания `LoRA`.
-- [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md) - публичные бенчмарки, утилиты конвертации и облачная проверка. Отдельный приближённый стек для максимальной скорости (не смешивается с этим побайтно точным эталоном: `ck_i8_s2 + skip46 + fused_rotate`, запечённая 4-step `W4A4`, сравнение 6 VAE) описан в [отчёте быстрого стека SM75](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.ru.md).
-- [sm75-llm-lab](https://github.com/Lotargo/sm75-llm-lab) - архив экспериментов по `Qwen3`/`Qwen4` и скрипты `krea2-fast-sm75`.
+- [ComfyUI-Krea2-Fast-SM75](https://github.com/Lotargo/ComfyUI-Krea2-Fast-SM75/blob/main/README.ru.md) - подключаемая нода ускорения (`Krea2 Fast (SM75)`) и универсальный граф `Krea2_SM75_Master.json` для максимальной скорости за счёт контролируемой аппроксимации (`auto` INT8 attention, zero-prefetch кэширование шагов, кэш `TextFusion`, `cfg_fast` и fused W4A4/INT8 CUDA-ядра), вынесенная отдельно от этого RGB-идентичного ядра.
+- [ComfyUI-INT8-CLIP-SM75](https://github.com/Lotargo/ComfyUI-INT8-CLIP-SM75/blob/main/README.ru.md) - опциональная нода `INT8 CLIP Fast (SM75)`, ускоряющая ConvRot256 INT8 текстовые/VL энкодеры (например, Qwen3-VL-4B INT8) в 2.5x-3.4x через SM75 W8A16 WMMA.
+- [Strata Forge (релизы SM75 LLM Lab)](https://github.com/Lotargo/sm75-llm-lab/releases) - портативный Windows GUI и CLI конвертер (`Strata-Forge-*-win64.zip`, исходники в [`dense_converter/`](https://github.com/Lotargo/sm75-llm-lab/blob/main/dense_converter/README.ru.md)) для нативных ComfyUI `ConvRot INT8`/`W4A4`, прямого `Qwen3-VL` (`BF16`/`FP8` -> `INT8`) и впекания `LoRA` в FP32 (плюс `GGUF` для LLM). *(Для ComfyUI нужен только релиз **Strata Forge**; **Strata Studio** относится к движку Strata для LLM.)*
+- [sm75-quant-lab](https://github.com/Lotargo/sm75-quant-lab/blob/main/README.ru.md) - публичные бенчмарки, исследовательские скрипты и облачная проверка. Отдельный приближённый стек для максимальной скорости (не смешивается с этим побайтно точным эталоном) описан в [отчёте быстрого стека SM75](https://github.com/Lotargo/sm75-quant-lab/blob/main/evidence/krea2-fast-sm75-20261224.ru.md).
 
-Примечание: `ComfyUI-Krea2-SM75` фиксирует `comfy-kitchen==0.2.42` для своего runtime-окружения ComfyUI, отдельно от окружения конвертера `sm75-quant-studio` (`0.2.31`).
+Примечание: `ComfyUI-Krea2-SM75` проверяет `comfy-kitchen` `0.2.42` или `0.2.45` для своего runtime-окружения ComfyUI.
 
 [Apache-2.0](LICENSE) · [Авторы и зависимости](NOTICE.md)

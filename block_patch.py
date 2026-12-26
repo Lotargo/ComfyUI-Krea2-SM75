@@ -11,7 +11,10 @@ import torch
 
 log = logging.getLogger("Krea2.SM75")
 root = Path(__file__).resolve().parent
-MODEL_SHA256 = "d0291a490a6cdd53f1de773c705f5c8b50d60ebbbf585d60c4dfe34ca793d78d"
+MODEL_SHA256S = (
+    "d0291a490a6cdd53f1de773c705f5c8b50d60ebbbf585d60c4dfe34ca793d78d",
+    "0adcf751ef93b9d799f99e2226677079ea2230836954c41d962da1bdee19c56d",
+)
 
 
 def install():
@@ -25,7 +28,7 @@ def install():
         return
     if (
         str(torch.__version__) != "2.13.0+cu130"
-        or version("comfy-kitchen") != "0.2.42"
+        or version("comfy-kitchen") not in ("0.2.42", "0.2.45")
         or not torch.cuda.is_available()
         or torch.cuda.get_device_capability() != (7, 5)
     ):
@@ -35,7 +38,7 @@ def install():
     import comfy.model_management as mm
     from comfy.ldm.krea2 import model
 
-    if hashlib.sha256(Path(model.__file__).read_bytes()).hexdigest() != MODEL_SHA256:
+    if hashlib.sha256(Path(model.__file__).read_bytes()).hexdigest() not in MODEL_SHA256S:
         log.warning("[Krea2-SM75] Krea 2 source changed, retaining stock block operations")
         return
     old_norm, old_block = model.RMSNorm.forward, model.SingleStreamBlock.forward

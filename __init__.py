@@ -39,17 +39,32 @@ def install():
     from comfy.ldm.modules import attention as attn
 
     if (
-        version("comfy-kitchen") != "0.2.42"
+        version("comfy-kitchen") not in ("0.2.42", "0.2.45")
         or model.optimized_attention_masked is not attn.attention_pytorch
     ):
         log.warning("[Krea2-SM75] untested backend, retaining stock attention")
         return
-    for module, digest in [
-        (model, "d0291a490a6cdd53f1de773c705f5c8b50d60ebbbf585d60c4dfe34ca793d78d"),
-        (rope, "142d86d8e87792eaf06606ef86665874ce2476d155db678f2b0ee994549b4354"),
-        (attn, "2e688c4c96ba10915c7ca847ea692faea3be4b9c2605d74d785b7abb23ee2502"),
+    for module, digests in [
+        (
+            model,
+            (
+                "d0291a490a6cdd53f1de773c705f5c8b50d60ebbbf585d60c4dfe34ca793d78d",
+                "0adcf751ef93b9d799f99e2226677079ea2230836954c41d962da1bdee19c56d",
+            ),
+        ),
+        (
+            rope,
+            ("142d86d8e87792eaf06606ef86665874ce2476d155db678f2b0ee994549b4354",),
+        ),
+        (
+            attn,
+            (
+                "2e688c4c96ba10915c7ca847ea692faea3be4b9c2605d74d785b7abb23ee2502",
+                "81337298133e7190fdc343896906ec5903c936b5ad102d116657f236de11155a",
+            ),
+        ),
     ]:
-        if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() != digest:
+        if hashlib.sha256(Path(module.__file__).read_bytes()).hexdigest() not in digests:
             log.warning(
                 "[Krea2-SM75] %s changed, retaining stock attention", module.__name__
             )
@@ -202,6 +217,12 @@ def install():
         install_blocks()
     except (ImportError, RuntimeError, OSError, AttributeError) as err:
         log.warning("[Krea2-SM75] block kernels unavailable: %s", err)
+    try:
+        from .int8_patch import install as install_int8
+
+        install_int8()
+    except (ImportError, RuntimeError, OSError, AttributeError) as err:
+        log.warning("[Krea2-SM75] INT8 specialization unavailable: %s", err)
 
 
 try:
